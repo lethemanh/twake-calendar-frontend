@@ -16,6 +16,7 @@ import React from 'react'
 import { useI18n } from 'twake-i18n'
 import { AttachementPreview } from './AttachementPreview'
 import { infoIconSx } from './EventPreviewDetails'
+import { PreviewVideoLink } from './PreviewVideoLink'
 import { EventDescriptionBuilder } from '@common/utils/EventDescriptionBuilder'
 import { makeRecurrenceString } from './utils/makeRecurrenceString'
 import { translateAlarmAction, translateDuration } from './utils/parseDuration'
@@ -71,12 +72,19 @@ export const BaseEventRow: React.FC<BaseEventRowProps> = ({
 
 export const EventVideoRow: React.FC<{
   meetingLink?: string
-}> = ({ meetingLink }) => {
+  enableVisioIntent?: boolean
+}> = ({ meetingLink, enableVisioIntent }) => {
   if (!meetingLink) return null
   return (
     <BaseEventRow
       icon={<VideocamOutlinedIcon />}
-      content={<VideoLink meetingLink={meetingLink} />}
+      content={
+        enableVisioIntent ? (
+          <PreviewVideoLink key={meetingLink} meetingLink={meetingLink} />
+        ) : (
+          <VideoLink meetingLink={meetingLink} />
+        )
+      }
     />
   )
 }

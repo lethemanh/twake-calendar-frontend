@@ -21,6 +21,7 @@ declare global {
     CHAT_SPA_URL: string
     VIDEO_CONFERENCE_BASE_URL: string
     MEET_BACKEND_INTEGRATION: boolean | undefined
+    VISIO_ROOM_INTENT_ENABLED?: boolean
     TDRIVE_ENABLED: boolean | undefined
     // Bytes, unset to disable
     TDRIVE_MAX_FILE_SIZE: number | undefined

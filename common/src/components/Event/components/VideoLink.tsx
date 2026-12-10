@@ -23,7 +23,8 @@ export const VideoLink: React.FC<{
   meetingLink: string | null
   icon?: React.ReactNode
   label?: string
-}> = ({ meetingLink, icon, label }) => {
+  onJoin?: (url: string) => void
+}> = ({ meetingLink, icon, label, onJoin }) => {
   const { t } = useI18n()
   const theme = useTheme()
 
@@ -44,7 +45,21 @@ export const VideoLink: React.FC<{
           rel="noopener noreferrer"
           sx={{ textDecoration: 'none' }}
           onClick={event => {
-            if (openMeetingInTwakeSpace(safeMeetingLink)) event.preventDefault()
+            if (
+              event.button !== 0 ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return
+            }
+            if (openMeetingInTwakeSpace(safeMeetingLink)) {
+              event.preventDefault()
+            } else if (onJoin) {
+              event.preventDefault()
+              onJoin(safeMeetingLink)
+            }
           }}
         >
           <Button

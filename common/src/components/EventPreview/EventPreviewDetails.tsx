@@ -27,6 +27,7 @@ export interface EventPreviewDetailsProps {
   ownerEmail?: string
   isTeamCalendar?: boolean
   teamName?: string
+  enableVisioIntent?: boolean
 }
 
 export const infoIconSx = (theme: Theme): SxProps<Theme> => ({
@@ -47,7 +48,8 @@ export const EventPreviewDetails: React.FC<EventPreviewDetailsProps> = ({
   calendarName,
   ownerEmail,
   isTeamCalendar,
-  teamName
+  teamName,
+  enableVisioIntent
 }) => {
   const { t } = useI18n()
   const {
@@ -84,7 +86,10 @@ export const EventPreviewDetails: React.FC<EventPreviewDetailsProps> = ({
         <ExternalSenderNotice organizer={organizer} sentBy={organizerSentBy} />
       )}
 
-      <EventVideoRow meetingLink={event.x_openpass_videoconference} />
+      <EventVideoRow
+        meetingLink={event.x_openpass_videoconference}
+        enableVisioIntent={enableVisioIntent}
+      />
 
       {isResourceEventPreview &&
         organizer &&

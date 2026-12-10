@@ -28,6 +28,9 @@ var VIDEO_CONFERENCE_BASE_URL = 'https://meet.linagora.com'
 // required: it enables the video conference field and serves as the fallback
 // when the side service has no Meet integration. Defaults to false.
 var MEET_BACKEND_INTEGRATION = false
+// Enable when Meet serves the Visio OPEN intent and accepts Calendar's OIDC
+// access token on the room-entry API. See README for the required settings.
+var VISIO_ROOM_INTENT_ENABLED = false
 var SUPPORT_URL = 'https://twake.app/support/'
 var PRIVACY_URL = 'https://twake.app/privacy'
 var TERMS_URL = 'https://twake.app/terms'

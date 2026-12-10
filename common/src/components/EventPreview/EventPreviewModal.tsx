@@ -174,6 +174,7 @@ const EventPreviewModal: React.FC<{
 
         {/* Event details (attendees, location, description, etc.) */}
         <EventPreviewDetails
+          enableVisioIntent
           event={event}
           isOwn={isOwn}
           isOrganizer={isOrganizer}

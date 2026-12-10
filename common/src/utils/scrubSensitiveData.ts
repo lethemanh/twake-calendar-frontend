@@ -42,6 +42,8 @@ const ENCODED_SENSITIVE_PARAM_REGEX = new RegExp(
   'gi'
 )
 const BOOKING_TOKEN_PATH_REGEX = /(\/booking\/confirmed\/)[^/?#\s"'<>]+/gi
+const MEET_ENTRY_PATH_REGEX =
+  /(\/api\/v1\.0\/rooms\/)[a-z]{3}-[a-z]{4}-[a-z]{3}(?=\/request-entry\/)/gi
 // Unicode classes: internationalized mailboxes and domains (ünal@例え.jp) are
 // masked too. \p{M} keeps combining marks (decomposed accents, Indic scripts).
 // A domain only accepts percent-encoded non-ASCII bytes (%80 to %FF, UTF-8): the
@@ -75,6 +77,7 @@ export function scrubText(text: string): string {
     .replace(SENSITIVE_PARAM_REGEX, `$1$2=${FILTERED}`)
     .replace(ENCODED_SENSITIVE_PARAM_REGEX, `$1$2%3D${FILTERED}`)
     .replace(BOOKING_TOKEN_PATH_REGEX, `$1${FILTERED}`)
+    .replace(MEET_ENTRY_PATH_REGEX, `$1${FILTERED}`)
     .replace(ADDRESS_RUN_REGEX, maskEmailsInRun)
 }
 

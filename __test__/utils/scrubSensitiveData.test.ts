@@ -38,6 +38,14 @@ describe('scrubSensitiveData', () => {
       ).toBe('https://cal.example/booking/confirmed/[Filtered]?x=1')
     })
 
+    it('masks the Meet room code in a room entry request', () => {
+      expect(
+        scrubUrl(
+          'https://meet.example/api/v1.0/rooms/abc-defg-hij/request-entry/'
+        )
+      ).toBe('https://meet.example/api/v1.0/rooms/[Filtered]/request-entry/')
+    })
+
     it('masks email addresses, plain or URL encoded', () => {
       expect(
         scrubText('user alice.b@gouv.fr and bob%40gouv.fr not found')

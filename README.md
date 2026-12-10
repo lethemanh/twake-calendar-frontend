@@ -263,6 +263,15 @@ The applications load configuration dynamically at runtime from static JavaScrip
 1. Copy `public/.env.example.js` to `public/.env.js`
 2. Customize the variables in `public/.env.js` to match your environment.
 
+#### Joining a Visio room from event preview
+
+Set `VISIO_ROOM_INTENT_ENABLED = true` in the private app's `.env.js` to join saved rooms inline. The saved link must be under the configured HTTPS `VIDEO_CONFERENCE_BASE_URL`. Calendar calls Meet's `POST /api/v1.0/rooms/<slug>/request-entry/` with the user's OIDC access token, then sends the room UUID and LiveKit token to the Visio intent. Rooms that require admission through the Meet lobby can be opened using the saved link in a new tab.
+
+- Enable Meet's `OIDC_RS_CORE_API_ENABLED` and include Calendar's OIDC client ID in `OIDC_RS_CORE_API_ALLOWED_AUDIENCES`. Configure its OIDC introspection settings and allow Calendar's origin in Meet's `CORS_ALLOWED_ORIGINS`. [Meet core API authentication](https://github.com/linto-ai/meet/pull/19)
+- Install the Visio manifest serving `OPEN io.cozy.visio.rooms`, and point `visio.embedded-app-url` to the HTTPS Meet origin. Configure Calendar's workplace token exchange and its client origin, then allow that origin in Meet's `/intents` framing policy. The user needs a Meet session available in the iframe. [Meet intent deployment](https://github.com/linto-ai/meet/pull/18)
+
+If Cozy's `POST /intents` response contains an empty `services` array and lists Visio in `availableApps`, install Visio from the registry on that workplace. A working response lists a Visio service URL on the configured Meet origin.
+
 #### Public App Configuration Guideline
 
 The **Public App** (`apps/public`) requires three specific environment variables to be defined in `.env.js` to configure external links in the user interface (such as help buttons and terms/privacy links in the page footers):

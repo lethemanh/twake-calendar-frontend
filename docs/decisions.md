@@ -373,3 +373,38 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Asked by: [#2299](https://github.com/linagora/twake-calendar-frontend/issues/2299), for the folding header of linagora/twake-space#658.
 - Why: the list scrolls inside the frame, where TwakeSpace cannot see it.
 - Scope: mobile, `EmbeddedCalendar` (`apps/private`), `reportListScrollToTwakeSpace` (`common/src/features/Embed/twakeSpace.ts`).
+
+## 2026-12-10, [Architecture] Event preview opens the saved Visio room with a Cozy intent
+
+- Decision: the signed-in Calendar preview opens a saved room on its configured Visio base URL with `OPEN io.cozy.visio.rooms` and the payload `{ room: <saved link slug> }` through the user's workplace stack. The intent service must run on the saved link's origin and support joining by slug using Meet's normal room access flow. Calendar shows the original link if the intent fails. Embedded TwakeSpace previews continue to use the host's meeting window, and other links and previews retain their link behavior.
+- Asked by: The Manh Le, Codex chat, 2026-12-10, for the Join video conference action on an event that already has a video link. Service payload and fallback proposed by the Codex agent in this session, to be confirmed by the Calendar and Meet maintainers.
+- Why: the event already identifies the room, so Calendar can ask Meet to open it without creating another room or taking on Chat's Matrix call lifecycle. [The current Meet intent implementation](https://github.com/linto-ai/meet/pull/18) requires a room UUID and a LiveKit token. Slug-only joins require Meet service support and a deployed Visio intent manifest.
+- Scope: the private event preview on desktop and mobile, `common/src/components/EventPreview/PreviewVideoLink.tsx`, and the Meet service for `OPEN io.cozy.visio.rooms`.
+
+## 2026-12-10, [Infra] Calendar opts into the Visio room intent after Meet supports slug-only joins
+
+- Decision: updates the activation rule of « Event preview opens the saved Visio room with a Cozy intent » above. Calendar opens the saved link directly by default; setting `VISIO_ROOM_INTENT_ENABLED = true` in the private app's `.env.js` activates the intent for eligible links once the deployed Meet service and Visio manifest support slug-only joins.
+- Proposed by: the Codex agent following The Manh Le's screenshot of a failed join in Codex chat, 2026-12-10, to be confirmed by the Calendar maintainer.
+- Why: the existing Meet service requires a room UUID and LiveKit token, so attempting the slug-only intent on every click interrupts access to rooms that users can already open from their saved links.
+- Scope: the private event preview on desktop and mobile, `common/src/components/EventPreview/PreviewVideoLink.tsx`, and `public/.env.example.js`.
+
+## 2026-12-10, [Architecture] Event preview uses Chat-NG's LiveKit intent payload
+
+- Decision: replaces the slug-only payload and activation prerequisite of the two Visio preview decisions above. With `VISIO_ROOM_INTENT_ENABLED` enabled, Calendar requests entry to the saved room by slug through the configured HTTPS Meet origin's core API, using the signed-in user's OIDC access token, and sends Meet's room UUID and LiveKit token with `audio: false`, `video: false`, and the display name through `OPEN io.cozy.visio.rooms`. Calendar offers the original link when Meet does not grant immediate entry or the intent fails, and masks the room slug in room-entry URLs sent to observability.
+- Asked by: The Manh Le, Codex chat, 2026-12-10, to use the same Visio intent as Chat-NG. The use of Meet's standard user entry API and starting with the microphone and camera off are proposed by the Codex agent, to be confirmed by the Calendar maintainer.
+- Why: the existing Meet intent accepts the Chat-NG payload, and the core API resolves the URL of the existing room while applying the signed-in user's Meet permissions and lobby rules.
+- Scope: the private event preview, the configured Meet core API with [OIDC authentication enabled](https://github.com/linto-ai/meet/pull/19), and the existing [Visio intent service](https://github.com/linto-ai/meet/pull/18).
+
+## 2026-12-10, [UX] Event preview reports when Cozy resolves no Visio service
+
+- Decision: an empty `services` array in the Cozy Visio intent response shows a workplace-specific Visio service message and offers the saved conference link in a new tab.
+- Proposed by: the Codex agent after The Manh Le shared a successful intent creation response with no service in Codex chat, 2026-12-10, to be confirmed by the Calendar maintainer.
+- Why: Cozy can create the intent record even when there is no installed app to serve it.
+- Scope: private event preview on desktop and mobile.
+
+## 2026-12-10, [UI] The embedded Visio call uses the dialog surface without a title bar
+
+- Decision: the Visio dialog keeps an accessible name and a close button in the top corner while Meet occupies the full dialog content area.
+- Asked by: The Manh Le, Codex chat, 2026-12-10, following the screenshot of the embedded call.
+- Why: giving the room the full surface removes the extra header above Meet's own call interface.
+- Scope: private Calendar event preview, desktop and mobile.
